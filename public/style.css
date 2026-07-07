@@ -1,0 +1,112 @@
+* { box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #fafafa;
+  color: #171717;
+  margin: 0;
+  display: flex;
+  justify-content: center;
+}
+main {
+  max-width: 560px;
+  width: 100%;
+  padding: 48px 24px;
+}
+h1 {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 24px;
+}
+h2 {
+  font-size: 15px;
+  font-weight: 600;
+  color: #737373;
+  margin-top: 40px;
+  margin-bottom: 12px;
+}
+.banner {
+  background: #fef3c7;
+  color: #92400e;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 24px;
+}
+.banner-error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+.record-btn {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: none;
+  background: #171717;
+  color: white;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.record-btn:hover { background: #333; }
+.record-btn.recording {
+  background: #dc2626;
+  animation: pulse 1.2s infinite;
+}
+.record-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(220,38,38,0.4); }
+  70% { box-shadow: 0 0 0 14px rgba(220,38,38,0); }
+  100% { box-shadow: 0 0 0 0 rgba(220,38,38,0); }
+}
+.status {
+  margin-top: 14px;
+  font-size: 14px;
+  color: #737373;
+}
+.live-transcript {
+  font-size: 14px;
+  color: #171717;
+  font-style: italic;
+  min-height: 20px;
+}
+ul#entries {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+ul#entries li {
+  border: 1px solid #e5e5e5;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 14px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+ul#entries li input[type="checkbox"] {
+  margin-top: 3px;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.entry-body { flex: 1; }
+.entry-body.done .todo { text-decoration: line-through; color: #a3a3a3; }
+.todo { font-weight: 500; }
+.raw {
+  font-size: 12px;
+  color: #a3a3a3;
+  margin-top: 4px;
+}
+.ts {
+  font-size: 11px;
+  color: #d4d4d4;
+  margin-top: 4px;
+}
+.empty {
+  font-size: 14px;
+  color: #a3a3a3;
+}

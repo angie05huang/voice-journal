@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Voice Checklist Prototype</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main>
+    <div id="unsupportedBanner" class="banner banner-error" hidden>
+      Your browser doesn't support speech recognition. Please use Chrome or Edge.
+    </div>
+    <div id="aiBanner" class="banner" hidden>
+      Ollama not detected on last save — using simple text cleanup instead of local AI summarization.
+      See README to install Ollama.
+    </div>
+
+    <h1 id="question">What do you want to accomplish today?</h1>
+
+    <button id="recordBtn" class="record-btn">Record</button>
+    <p id="status" class="status">Tap to record. Requires Chrome or Edge + microphone access.</p>
+    <p id="liveTranscript" class="live-transcript"></p>
+
+    <h2>Checklist</h2>
+    <ul id="entries"></ul>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

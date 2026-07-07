@@ -1,0 +1,13 @@
+{
+  "name": "voice-checklist-local",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zero-API-key prototype: record a voice note in the browser (Web Speech API), summarize it into a checklist to-do item using a local Ollama LLM, and save it.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
