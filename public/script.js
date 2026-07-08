@@ -10,6 +10,7 @@ const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecogni
 let recognition = null;
 let recording = false;
 let finalTranscript = "";
+let recordingStartTime = 0;
 
 function fmtTime(iso) {
   return new Date(iso).toLocaleString();
@@ -92,16 +93,39 @@ function setupRecognition() {
   };
 
   r.onerror = (event) => {
-    statusEl.textContent = "Mic/recognition error: " + event.error;
-    recording = false;
-    recordBtn.classList.remove("recording");
-    recordBtn.textContent = "Record";
+    console.error("Speech recognition error:", event.error);
+    if (event.error !== "no-speech" && event.error !== "aborted") {
+      statusEl.textContent = "Mic/recognition error: " + event.error;
+    }
   };
 
   r.onend = () => {
     if (recording) {
+      const elapsed = Date.now() - recordingStartTime;
+      if (elapsed > 12000) {
+        // Give up after 12 seconds of failed attempts (Safari specifically
+        // needs several retries before it catches a working session, so a
+        // low attempt count gives up too early).
+        recording = false;
+        recordBtn.textContent = "Record";
+        recordBtn.classList.remove("recording");
+        statusEl.textContent =
+          "Couldn't access your microphone after several tries. Check permissions and try again.";
+        return;
+      }
       // Some browsers auto-stop after a pause; restart if we're still "recording".
       r.start();
+      return;
+    }
+    // We intentionally stopped. Recognition has now fully ended, which means
+    // any trailing final result has already been delivered to onresult -
+    // safe to check finalTranscript now (checking right after calling
+    // stop() was too early and raced the async finalization).
+    const transcript = finalTranscript.trim();
+    if (transcript) {
+      submitTranscript(transcript);
+    } else {
+      statusEl.textContent = "Didn't catch anything. Tap to try again.";
     }
   };
 
@@ -113,6 +137,7 @@ recordBtn.addEventListener("click", () => {
 
   if (!recording) {
     finalTranscript = "";
+    recordingStartTime = Date.now();
     liveTranscriptEl.textContent = "";
     recognition = setupRecognition();
     recognition.start();
@@ -121,16 +146,11 @@ recordBtn.addEventListener("click", () => {
     recordBtn.classList.add("recording");
     statusEl.textContent = "Recording... tap stop when done.";
   } else {
-    recording = false; // set before stop() so onend doesn't restart it
+    recording = false; // set before stop() so onend knows this was intentional
     recognition.stop();
     recordBtn.textContent = "Record";
     recordBtn.classList.remove("recording");
-    const transcript = finalTranscript.trim();
-    if (transcript) {
-      submitTranscript(transcript);
-    } else {
-      statusEl.textContent = "Didn't catch anything. Tap to try again.";
-    }
+    statusEl.textContent = "Finishing up...";
   }
 });
 

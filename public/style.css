@@ -16,6 +16,7 @@ h1 {
   font-size: 22px;
   font-weight: 600;
   margin-bottom: 24px;
+  text-align: center;
 }
 h2 {
   font-size: 15px;
@@ -36,21 +37,27 @@ h2 {
   background: #fee2e2;
   color: #991b1b;
 }
+.record-controls {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 4px;
+}
 .record-btn {
   width: 96px;
   height: 96px;
   border-radius: 50%;
   border: none;
-  background: #171717;
-  color: white;
+  background: #facc15;
+  color: #171717;
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
   transition: background 0.15s;
 }
-.record-btn:hover { background: #333; }
+.record-btn:hover { background: #eab308; }
 .record-btn.recording {
   background: #dc2626;
+  color: white;
   animation: pulse 1.2s infinite;
 }
 .record-btn:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -60,9 +67,11 @@ h2 {
   100% { box-shadow: 0 0 0 0 rgba(220,38,38,0); }
 }
 .status {
-  margin-top: 14px;
+  margin-top: 8px;
+  margin-bottom: 18px;
   font-size: 14px;
-  color: #737373;
+  color: #171717;
+  text-align: center;
 }
 .live-transcript {
   font-size: 14px;
