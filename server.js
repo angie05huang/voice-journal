@@ -143,6 +143,11 @@ app.get("/api/entries", (req, res) => {
   res.json({ entries: readEntries() });
 });
 
+app.delete("/api/entries", (req, res) => {
+  saveEntries([]);
+  res.json({ cleared: true });
+});
+
 app.post("/api/entries/:id/toggle", (req, res) => {
   const entries = readEntries();
   const entry = entries.find((e) => e.id === req.params.id);

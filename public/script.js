@@ -4,6 +4,7 @@ const liveTranscriptEl = document.getElementById("liveTranscript");
 const entriesEl = document.getElementById("entries");
 const unsupportedBanner = document.getElementById("unsupportedBanner");
 const aiBanner = document.getElementById("aiBanner");
+const clearBtn = document.getElementById("clearBtn");
 
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
@@ -52,6 +53,12 @@ async function loadEntries() {
 async function toggleEntry(id) {
   await fetch(`/api/entries/${id}/toggle`, { method: "POST" });
   await loadEntries();
+}
+
+async function clearEntries() {
+  await fetch("/api/entries", { method: "DELETE" });
+  await loadEntries();
+  statusEl.textContent = "Cleared all to-dos.";
 }
 
 async function submitTranscript(transcript) {
@@ -131,6 +138,10 @@ function setupRecognition() {
 
   return r;
 }
+
+clearBtn.addEventListener("click", () => {
+  clearEntries();
+});
 
 recordBtn.addEventListener("click", () => {
   if (!SpeechRecognition) return;
