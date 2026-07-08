@@ -26,23 +26,44 @@ function saveEntries(entries) {
 }
 
 // Naive fallback used only if Ollama isn't reachable, so the app still
-// works (just dumber) before you've installed/started Ollama.
-function naiveSummarize(transcript) {
+// works (just dumber) before you've installed/started Ollama. Splits on
+// commas and standalone "and" so multi-task recordings still become
+// separate checklist items instead of one big blob.
+function naiveSummarizeList(transcript) {
   let t = transcript.trim();
   t = t.replace(/^(today\s+)?i\s+(want|need|plan|would like)\s+to\s+/i, "");
   t = t.replace(/^i'?m\s+going\s+to\s+/i, "");
-  t = t.charAt(0).toUpperCase() + t.slice(1);
-  if (!/[.?!]$/.test(t)) t += "";
-  return t;
+
+  let parts = t
+    .split(/,|\band\b/i)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  parts = parts
+    .map((p) => {
+      p = p.replace(/^(to|and)\s+/i, "").trim();
+      if (!p) return null;
+      return p.charAt(0).toUpperCase() + p.slice(1);
+    })
+    .filter(Boolean);
+
+  if (!parts.length) {
+    const fallback = t.charAt(0).toUpperCase() + t.slice(1);
+    return fallback ? [fallback] : [];
+  }
+  return parts;
 }
 
+// Ask Ollama to split the transcript into a JSON array of checklist items -
+// one per distinct task mentioned, so "dishes, walk the dog, and groceries"
+// becomes three items instead of one run-on line.
 async function summarizeWithOllama(transcript) {
-  const prompt = `You turn a spoken voice note into ONE short, concrete to-do checklist item.
-Respond with ONLY the checklist item text - no quotes, no labels, no extra commentary, no punctuation at the end unless natural.
+  const prompt = `You turn a spoken voice note into a JSON array of short, concrete to-do checklist items - one item per distinct task mentioned. If the voice note only mentions one task, return an array with just that one item.
+Respond with ONLY a JSON array of strings. No markdown code fences, no extra commentary, no labels - just the raw JSON array.
 
 Voice note: "${transcript}"
 
-Checklist item:`;
+JSON array:`;
 
   const res = await fetch(`${OLLAMA_URL}/api/generate`, {
     method: "POST",
@@ -59,7 +80,22 @@ Checklist item:`;
   }
 
   const data = await res.json();
-  return (data.response || "").trim();
+  let raw = (data.response || "").trim();
+  // Strip markdown code fences in case the model adds them anyway.
+  raw = raw.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/```$/i, "").trim();
+
+  let items;
+  try {
+    items = JSON.parse(raw);
+  } catch {
+    throw new Error("Could not parse Ollama response as JSON: " + raw.slice(0, 100));
+  }
+
+  if (!Array.isArray(items) || items.length === 0) {
+    throw new Error("Ollama returned an empty or invalid list");
+  }
+
+  return items.map((s) => String(s).trim()).filter(Boolean);
 }
 
 app.use(express.static(path.join(__dirname, "public")));
@@ -72,29 +108,31 @@ app.post("/api/entries", async (req, res) => {
       return res.status(400).json({ error: "No transcript provided" });
     }
 
-    let todo;
+    let todos;
     let usedLocalAI = true;
     try {
-      todo = await summarizeWithOllama(transcript);
-      if (!todo) throw new Error("Empty response from Ollama");
+      todos = await summarizeWithOllama(transcript);
+      if (!todos.length) throw new Error("Empty list from Ollama");
     } catch (err) {
       console.warn("Ollama unavailable, falling back to naive summarize:", err.message);
-      todo = naiveSummarize(transcript);
+      todos = naiveSummarizeList(transcript);
       usedLocalAI = false;
     }
 
     const entries = readEntries();
-    const entry = {
+    const now = new Date().toISOString();
+    const newEntries = todos.map((todo) => ({
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
       transcript,
       todo,
       done: false,
-      createdAt: new Date().toISOString(),
-    };
-    entries.unshift(entry);
+      createdAt: now,
+    }));
+    // unshift in order so the first-mentioned task still ends up on top
+    entries.unshift(...newEntries);
     saveEntries(entries);
 
-    res.json({ entry, usedLocalAI });
+    res.json({ entries: newEntries, usedLocalAI });
   } catch (err) {
     console.error("entries POST error:", err);
     res.status(500).json({ error: err.message || "Something went wrong" });
